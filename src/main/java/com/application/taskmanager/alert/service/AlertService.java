@@ -42,7 +42,8 @@ public class AlertService {
         );
 
         return pendingTasks.stream().map(occurrence -> {
-            long minutesRemaining = Duration.between(now, occurrence.getDueDateTime()).toMinutes();
+            long secondsRemaining = Duration.between(now, occurrence.getDueDateTime()).getSeconds();
+            long minutesRemaining = secondsRemaining <= 0 ? 0 : (secondsRemaining + 59) / 60;
             return AlertResponse.builder()
                     .id(occurrence.getId())
                     .title(occurrence.getTitle())
