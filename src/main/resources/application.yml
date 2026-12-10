@@ -41,6 +41,9 @@ app:
   reminder:
     due-soon-window-minutes: 30
 
+  frontend:
+    base-url: ${FRONTEND_BASE_URL:https://taskreminder-dun.vercel.app}
+
 springdoc:
   api-docs:
     path: /v3/api-docs

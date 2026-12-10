@@ -6,6 +6,8 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -17,14 +19,17 @@ public class BrevoEmailService {
     private final String apiKey;
     private final String senderEmail;
     private final String senderName;
+    private final String frontendBaseUrl;
 
     public BrevoEmailService(
             @Value("${app.brevo.api-key}") String apiKey,
             @Value("${app.brevo.sender-email:noreply@taskreminder.com}") String senderEmail,
-            @Value("${app.brevo.sender-name:Task Reminder Service}") String senderName) {
+            @Value("${app.brevo.sender-name:Task Reminder Service}") String senderName,
+            @Value("${app.frontend.base-url:https://taskreminder-dun.vercel.app}") String frontendBaseUrl) {
         this.apiKey = apiKey;
         this.senderEmail = senderEmail;
         this.senderName = senderName;
+        this.frontendBaseUrl = frontendBaseUrl != null ? frontendBaseUrl.replaceAll("/+$", "") : "https://taskreminder-dun.vercel.app";
         this.restClient = RestClient.builder()
                 .baseUrl("https://api.brevo.com/v3")
                 .build();
@@ -89,7 +94,9 @@ public class BrevoEmailService {
         }
 
         try {
-            String resetUrl = "http://localhost:3000/reset-password?token=" + resetToken + "&email=" + recipientEmail;
+            String encodedToken = URLEncoder.encode(resetToken, StandardCharsets.UTF_8);
+            String encodedEmail = URLEncoder.encode(recipientEmail, StandardCharsets.UTF_8);
+            String resetUrl = frontendBaseUrl + "/reset-password?token=" + encodedToken + "&email=" + encodedEmail;
             String subject = "🔒 Reset Your Password - RemindMe 🌸";
             String htmlContent = String.format(
                     "<html><body style='font-family: Arial, sans-serif; color: #333; line-height: 1.6;'>" +

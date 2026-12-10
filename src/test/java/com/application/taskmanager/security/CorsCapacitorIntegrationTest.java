@@ -32,7 +32,7 @@ class CorsCapacitorIntegrationTest {
     })
     @DisplayName("CORS preflight OPTIONS should allow Capacitor mobile app and Vercel website origins")
     void corsPreflightAllowsMobileAndWebOrigins(String origin) throws Exception {
-        mockMvc.perform(options("https://task-reminder-backend-d3w6.onrender.com/api/v1/tasks/today")
+        mockMvc.perform(options("https://task-reminder-backend-5h0n.onrender.com/api/v1/tasks/today")
                         .header("Origin", origin)
                         .header("Access-Control-Request-Method", "GET")
                         .header("Access-Control-Request-Headers", "Authorization, Content-Type"))
@@ -48,9 +48,27 @@ class CorsCapacitorIntegrationTest {
             "capacitor://localhost",
             "https://taskreminder-dun.vercel.app"
     })
+    @DisplayName("CORS preflight OPTIONS on auth register and forgot-password should allow mobile and web origins")
+    void authPreflightAllowsMobileAndWebOrigins(String origin) throws Exception {
+        mockMvc.perform(options("https://task-reminder-backend-5h0n.onrender.com/api/v1/auth/register")
+                        .header("Origin", origin)
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "Content-Type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", origin))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "https://localhost",
+            "http://localhost",
+            "capacitor://localhost",
+            "https://taskreminder-dun.vercel.app"
+    })
     @DisplayName("Health endpoint GET should include CORS allow-origin header for Capacitor and Vercel")
     void healthGetIncludesCorsHeaders(String origin) throws Exception {
-        mockMvc.perform(get("https://task-reminder-backend-d3w6.onrender.com/api/v1/health")
+        mockMvc.perform(get("https://task-reminder-backend-5h0n.onrender.com/api/v1/health")
                         .header("Origin", origin))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", origin))

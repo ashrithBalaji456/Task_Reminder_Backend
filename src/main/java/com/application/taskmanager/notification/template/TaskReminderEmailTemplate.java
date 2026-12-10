@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class TaskReminderEmailTemplate {
 
-    @Value("${app.frontend.base-url:http://localhost:3000}")
+    @Value("${app.frontend.base-url:https://taskreminder-dun.vercel.app}")
     private String frontendBaseUrl;
 
     public String buildTaskReminderHtml(String userName, String taskTitle, String description, String priority, String dueTimeStr, String remainingTimeStr) {
