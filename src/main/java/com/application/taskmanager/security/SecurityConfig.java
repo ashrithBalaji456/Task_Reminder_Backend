@@ -77,10 +77,17 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
+                                "/",
+                                "/ping",
+                                "/healthz",
                                 "/health",
                                 "/health/**",
+                                "/api/health",
+                                "/api/health/**",
                                 "/api/v1/health",
                                 "/api/v1/health/**",
+                                "/actuator/health",
+                                "/actuator/health/**",
                                 "/api/v1/auth/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

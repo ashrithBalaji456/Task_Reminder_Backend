@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
@@ -14,14 +13,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping({"/health", "/api/v1/health"})
 @RequiredArgsConstructor
 @Tag(name = "System Health", description = "Endpoint for checking service health, database connectivity, and uptime")
 public class HealthController {
 
     private final JdbcTemplate jdbcTemplate;
 
-    @GetMapping
+    @GetMapping({"/", "/healthz", "/health", "/api/health", "/api/v1/health"})
     @Operation(summary = "Check Application Health", description = "Returns application status, database connectivity, and timestamp")
     public ResponseEntity<Map<String, Object>> checkHealth() {
         Map<String, Object> health = new HashMap<>();
@@ -39,5 +37,15 @@ public class HealthController {
         }
 
         return ResponseEntity.ok(health);
+    }
+
+    @GetMapping({"/ping", "/health/ping", "/api/health/ping", "/api/v1/health/ping"})
+    @Operation(summary = "Lightweight Uptime Ping", description = "Returns immediate 200 OK status for load balancers and keep-alive monitors")
+    public ResponseEntity<Map<String, Object>> ping() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", "UP");
+        response.put("service", "task-reminder-backend");
+        response.put("timestamp", Instant.now().toString());
+        return ResponseEntity.ok(response);
     }
 }
